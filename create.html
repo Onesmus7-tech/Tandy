@@ -1,0 +1,234 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Create an Experience | TANDY</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f7fc;color:#172b4d}
+header{background:#fff;padding:18px 7%;display:flex;justify-content:space-between;align-items:center;box-shadow:0 2px 12px #dce5f0}
+.logo{font-size:25px;font-weight:800;color:#1769aa}
+header a{color:#1769aa;text-decoration:none;font-weight:bold}
+main{max-width:850px;margin:35px auto;padding:0 16px}
+h1{font-size:30px;margin-bottom:8px}
+.intro{color:#65758b;line-height:1.6}
+.panel{background:white;padding:22px;border-radius:16px;margin:20px 0;box-shadow:0 5px 22px #dce5f055}
+label{display:block;font-weight:bold;margin:16px 0 7px}
+input,textarea,select{width:100%;padding:13px;border:1px solid #ccd8e6;border-radius:9px;font-size:16px;background:#fff}
+textarea{min-height:85px;resize:vertical}
+button{border:0;border-radius:9px;padding:13px 18px;font-size:15px;font-weight:bold;cursor:pointer}
+.primary{background:#1769aa;color:white}
+.secondary{background:#e8f2fc;color:#1769aa}
+.remove{background:#fff0f0;color:#b42318;padding:8px 12px}
+.question{border:1px solid #dce5ef;padding:15px;border-radius:12px;margin:12px 0}
+.question strong{display:block;margin-bottom:7px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.preview{background:#f8fbff;border:1px solid #dce8f5;padding:20px;border-radius:13px;margin-top:15px}
+.preview-question{padding:13px 0;border-bottom:1px solid #e4ebf3}
+.preview-question:last-child{border:0}
+.small{font-size:13px;color:#718096}
+#previewArea{display:none}
+footer{text-align:center;color:#8290a2;padding:30px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">TANDY.</div>
+  <a href="index.html">← Home</a>
+</header>
+
+<main>
+  <h1>Create an experience ✨</h1>
+  <p class="intro">Create something meaningful. Ask questions, share a message, and make someone feel remembered.</p>
+
+  <section class="panel">
+    <h2>1. Give it a name</h2>
+    <label for="title">Experience title</label>
+    <input id="title" placeholder="e.g. A Little Check-in">
+
+    <label for="welcome">Welcome message</label>
+    <textarea id="welcome" placeholder="Hey! I made this little space just for you..."></textarea>
+  </section>
+
+  <section class="panel">
+    <h2>2. Add your questions</h2>
+
+    <label for="questionText">Your question</label>
+    <input id="questionText" placeholder="How has your day been?">
+
+    <label for="questionType">Answer type</label>
+    <select id="questionType">
+      <option value="text">Written answer</option>
+      <option value="choice">Multiple choice</option>
+      <option value="rating">Rating (1–5)</option>
+    </select>
+
+    <div id="optionsArea" style="display:none">
+      <label for="choices">Options (separate with commas)</label>
+      <input id="choices" placeholder="Happy, Okay, Not so good">
+    </div>
+
+    <div class="actions">
+      <button class="primary" id="addQuestion">+ Add question</button>
+    </div>
+
+    <div id="questionList">
+      <p class="small">Your questions will appear here.</p>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>3. Preview your experience</h2>
+    <p class="intro">See how your experience will look to the person receiving it.</p>
+    <button class="primary" id="previewButton">Preview experience →</button>
+
+    <div id="previewArea" class="preview">
+      <h2 id="previewTitle"></h2>
+      <p id="previewWelcome"></p>
+      <div id="previewQuestions"></div>
+      <p class="small">This is a preview. Responses are not being submitted or saved yet.</p>
+    </div>
+  </section>
+</main>
+
+<footer> TANDY. — Make Every Connection Count. ❤️ </footer>
+
+<script>
+const questions = [];
+
+const typeSelect = document.getElementById("questionType");
+const optionsArea = document.getElementById("optionsArea");
+const questionList = document.getElementById("questionList");
+
+typeSelect.addEventListener("change", () => {
+  optionsArea.style.display =
+    typeSelect.value === "choice" ? "block" : "none";
+});
+
+function renderQuestions() {
+  questionList.innerHTML = "";
+
+  if (questions.length === 0) {
+    questionList.textContent = "Your questions will appear here.";
+    return;
+  }
+
+  questions.forEach((q, index) => {
+    const item = document.createElement("div");
+    item.className = "question";
+
+    const title = document.createElement("strong");
+    title.textContent = (index + 1) + ". " + q.text;
+
+    const type = document.createElement("p");
+    type.className = "small";
+    type.textContent = "Answer: " + q.type;
+
+    const remove = document.createElement("button");
+    remove.className = "remove";
+    remove.textContent = "Remove";
+    remove.addEventListener("click", () => {
+      questions.splice(index, 1);
+      renderQuestions();
+    });
+
+    item.append(title, type, remove);
+    questionList.appendChild(item);
+  });
+}
+
+document.getElementById("addQuestion").addEventListener("click", () => {
+  const text = document.getElementById("questionText").value.trim();
+  const type = typeSelect.value;
+  const choices = document.getElementById("choices").value
+    .split(",").map(x => x.trim()).filter(Boolean);
+
+  if (!text) {
+    alert("Please write a question first.");
+    return;
+  }
+
+  if (type === "choice" && choices.length < 2) {
+    alert("Please enter at least two choices, separated by commas.");
+    return;
+  }
+
+  questions.push({text, type, choices});
+  document.getElementById("questionText").value = "";
+  document.getElementById("choices").value = "";
+  renderQuestions();
+});
+
+document.getElementById("previewButton").addEventListener("click", () => {
+  if (questions.length === 0) {
+    alert("Add at least one question before previewing.");
+    return;
+  }
+
+  const title = document.getElementById("title").value.trim();
+  const welcome = document.getElementById("welcome").value.trim();
+
+  document.getElementById("previewTitle").textContent =
+    title || "A TANDY Experience";
+
+  document.getElementById("previewWelcome").textContent = welcome;
+
+  const area = document.getElementById("previewQuestions");
+  area.innerHTML = "";
+
+  questions.forEach((q, index) => {
+    const block = document.createElement("div");
+    block.className = "preview-question";
+
+    const heading = document.createElement("strong");
+    heading.textContent = (index + 1) + ". " + q.text;
+    block.appendChild(heading);
+
+    let answer;
+
+    if (q.type === "text") {
+      answer = document.createElement("textarea");
+      answer.placeholder = "Write your answer...";
+    } else if (q.type === "choice") {
+      answer = document.createElement("select");
+      const first = document.createElement("option");
+      first.textContent = "Choose an answer";
+      first.value = "";
+      answer.appendChild(first);
+
+      q.choices.forEach(choice => {
+        const option = document.createElement("option");
+        option.textContent = choice;
+        option.value = choice;
+        answer.appendChild(option);
+      });
+    } else {
+      answer = document.createElement("select");
+      const first = document.createElement("option");
+      first.textContent = "Select a rating";
+      first.value = "";
+      answer.appendChild(first);
+
+      for (let i = 1; i <= 5; i++) {
+        const option = document.createElement("option");
+        option.textContent = i + " / 5";
+        option.value = i;
+        answer.appendChild(option);
+      }
+    }
+
+    answer.style.marginTop = "10px";
+    block.appendChild(answer);
+    area.appendChild(block);
+  });
+
+  document.getElementById("previewArea").style.display = "block";
+});
+</script>
+
+</body>
+      </html>
+  
